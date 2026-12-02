@@ -3,7 +3,7 @@
         <h3 class="no-margin" id="header">Maintenance</h3>
         <hr class="tiny-margin" />
         <div class="row">
-            <p>Here you can load/save config and reboot cam.</p>
+            <p>Here you can load/save config, reboot the camera and update the firmware.</p>
         </div>
 
         <h5 class="tiny-margin strong">Save</h5>
@@ -53,7 +53,7 @@
             </tbody>
         </table>
 
-        <h5 class="tiny-margin strong">Reset to YI-HACK-V5 defaults</h5>
+        <h5 class="tiny-margin strong">Reset to defaults</h5>
         <hr class="no-margin"/>
 
         <table class="u-full-width padded-table">
@@ -69,72 +69,44 @@
             </tbody>
         </table>
 
-        <h5 class="tiny-margin strong">Latest FW upgrade</h5>
+        <h5 class="tiny-margin strong">Watchdog log</h5>
         <hr class="no-margin"/>
 
         <table class="u-full-width padded-table">
             <tbody>
             <tr class="row">
+                <td>Stream restarts and reboots done by the watchdog</td>
                 <td>
-                    <input class="u-full-width" type="text" placeholder="" readonly="" data-key="FW" id="FW"/>
-                </td>
-                <td>
-                    <input class="button-primary" type="button" id="button-upgrade" value="Upgrade to Latest"/>
+                    <input class="button-primary" type="button" id="button-wdlog" value="Refresh Log"/>
                 </td>
             </tr>
             </tbody>
         </table>
-        
-        <h5 class="tiny-margin strong">Pre-Release FW upgrade</h5>
+        <textarea class="u-full-width" id="wd-log" readonly="" style="height: 300px; font-family: monospace; font-size: 12px; white-space: pre;"></textarea>
+
+        <h5 class="tiny-margin strong">Firmware update</h5>
         <hr class="no-margin"/>
+
+        <p class="tiny-margin">
+            Choose the UniFi-Lite firmware file for this camera (yi_home_1080p_....tgz) and press Upload &amp; Install.
+            The camera checks the file is for this model, replaces the files of the yi-hack-v5 folder on the SD card
+            and reboots. Your settings are kept. The camera's flash is never rewritten.
+        </p>
+
+        <input class="u-full-width" type="text" placeholder="" readonly="" data-key="FW" id="FW"/>
 
         <table class="u-full-width padded-table">
             <tbody>
             <tr class="row">
                 <td>
-                    <input class="u-full-width" type="text" placeholder="" readonly="" data-key="PREFW" id="PREFW"/>
+                    <input type="file" id="fw-upload-file" accept=".tgz,application/gzip,application/x-gzip"/>
+                    <div class="stat-bar" style="margin-top: 10px;"><span id="fw-upload-bar"></span></div>
                 </td>
                 <td>
-                    <input class="button-primary" type="button" id="button-preupgrade" value="Upgrade to Pre-Release"/>
+                    <input class="button-primary" type="button" id="button-fw-upload" value="Upload &amp; Install"/>
                 </td>
             </tr>
             </tbody>
         </table>
-
-        <h5 class="tiny-margin strong">Update from file</h5>
-        <hr class="no-margin"/>
-
-        <table class="u-full-width padded-table">
-            <tbody id="fwpkg-tbody">
-            <tr class="row">
-                <td>
-                    <input class="u-full-width" type="file" id="file-fwpkg"/>
-                    <span class="switch-description">Upload a yi-hack tgz package (e.g. yi_dome_0.4.3b.tgz). After the upload completes, press Install: the camera backs up its configuration, installs the package and reboots. The package installs the yi-hack tree and, when the SD card is FAT32, also updates the camera's baseline (rootfs and home partitions).</span>
-                </td>
-                <td>
-                    <input class="button-primary" type="button" id="button-fwpkg-upload" value="Upload"/>
-                    <input class="button-primary" type="button" id="button-fwpkg-install" value="Install" disabled=""/>
-                    <div id="fwpkg-status"></div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <h5 class="tiny-margin strong">Legacy</h5>
-        <hr class="no-margin"/>
-
-        <table class="u-full-width padded-table">
-            <tbody>
-            <tr class="row">
-                <td>
-                    Flash home + rootfs images (v4 style)
-                </td>
-                <td>
-                    <a href="/?page=update">Open the Update page</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
     </div>
 </div>

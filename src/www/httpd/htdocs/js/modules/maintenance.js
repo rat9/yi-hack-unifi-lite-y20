@@ -2,20 +2,11 @@ var APP = APP || {};
 
 APP.maintenance = (function($) {
 
-    var timeoutVar;
-
-    var fwpkgUploadButton;
-    var fwpkgInstallButton;
-    var fwpkgStatus;
-    var fwpkgUploaded=false;
-    var configs={};
-
     function init() {
         registerEventHandler();
         setRebootStatus("Camera is online.");
         getFwStatus();
-        getPreFwStatus();
-        initFwPackage();
+        getWdLog();
     }
 
     function registerEventHandler() {
@@ -31,18 +22,87 @@ APP.maintenance = (function($) {
         $(document).on("click", '#button-reset', function(e) {
             resetCamera();
         });
-        $(document).on("click", '#button-upgrade', function(e) {
-            upgradeFirmware();
+        $(document).on("click", '#button-wdlog', function(e) {
+            getWdLog();
         });
-        $(document).on("click", '#button-preupgrade', function(e) {
-            preupgradeFirmware();
+        $(document).on("click", '#button-fw-upload', function(e) {
+            uploadFirmware();
         });
-        $(document).on("click", '#button-fwpkg-upload', function(e) {
-            uploadFwPackage();
+    }
+
+    function getWdLog() {
+        $('#button-wdlog').attr("disabled", true);
+        $.ajax({
+            type: "GET",
+            url: 'cgi-bin/wd_log.sh',
+            dataType: "text",
+            cache: false,
+            error: function(response) {
+                $('#wd-log').val("Error reading the watchdog log");
+            },
+            success: function(text) {
+                var box = $('#wd-log');
+                box.val(text);
+                box.scrollTop(box[0].scrollHeight);
+            },
+            complete: function() {
+                $('#button-wdlog').attr("disabled", false);
+            }
         });
-        $(document).on("click", '#button-fwpkg-install', function(e) {
-            installFwPackage();
-        });
+    }
+
+    // unifi-lite: upload a firmware file over Wi-Fi. The file is sent as the
+    // raw request body; fw_upload.sh checks it (model, UniFi-Lite version),
+    // stages the new yi-hack-v5 folder on the SD card and reboots. The swap
+    // happens at the next boot, the configuration (etc) is kept.
+    function uploadFirmware() {
+        var file = document.getElementById('fw-upload-file').files[0];
+        if (!file) {
+            alert("Choose a firmware file first.");
+            return;
+        }
+        if (!/\.tgz$/i.test(file.name)) {
+            alert("The firmware file must be a .tgz file.");
+            return;
+        }
+        if (!confirm("Upload " + file.name + ", install it and reboot the camera?")) {
+            return;
+        }
+
+        $('#button-fw-upload').attr("disabled", true);
+        setFwStatus("Uploading " + file.name + "...");
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'cgi-bin/fw_upload.sh', true);
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.upload.onprogress = function(e) {
+            if (e.lengthComputable) {
+                var pct = Math.round(e.loaded * 100 / e.total);
+                $('#fw-upload-bar').css('width', pct + '%');
+                setFwStatus("Uploading " + file.name + ": " + pct + " %" + (pct == 100 ? " - checking and unpacking, please wait..." : ""));
+            }
+        };
+        xhr.onload = function() {
+            var res = null;
+            try {
+                res = JSON.parse(xhr.responseText);
+            } catch (err) {
+            }
+            if (xhr.status == 200 && res && res.error == "false") {
+                setFwStatus(res.message);
+                waitForUpgrade();
+            } else {
+                setFwStatus("Upload failed: " + (res ? res.message : ("HTTP " + xhr.status)));
+                $('#fw-upload-bar').css('width', '0');
+                $('#button-fw-upload').attr("disabled", false);
+            }
+        };
+        xhr.onerror = function() {
+            setFwStatus("Upload failed: connection error.");
+            $('#fw-upload-bar').css('width', '0');
+            $('#button-fw-upload').attr("disabled", false);
+        };
+        xhr.send(file);
     }
 
     function saveConfig() {
@@ -61,6 +121,7 @@ APP.maintenance = (function($) {
                 }).hide().appendTo("body")[0].click();
                 URL.revokeObjectURL(url);
             }
+            $('#button-save').attr("disabled", false);
         };
         xhr.send();
     }
@@ -89,9 +150,9 @@ APP.maintenance = (function($) {
     }
 
     function rebootCamera() {
-        $('#button-reboot').attr("disabled", true);
-        var x=confirm("Are you sure you want to reboot?");
-        if (x) {
+        var confirmation = confirm("Are you sure you want to reboot?");
+        if (confirmation) {
+            $('#button-reboot').attr("disabled", true);
             $.ajax({
                 type: "GET",
                 url: 'cgi-bin/reboot.sh',
@@ -127,83 +188,49 @@ APP.maintenance = (function($) {
     }
 
     function resetCamera() {
-        $('#button-reset').attr("disabled", true);
-        var x=confirm("Are you sure you want to reset?");
-        if (x) {
+        var confirmation = confirm("Are you sure you want to reset?");
+        if (confirmation) {
+            $('#button-reset').attr("disabled", true);
             $.ajax({
                 type: "GET",
                 url: 'cgi-bin/reset.sh',
                 dataType: "json",
                 error: function(response) {
                     console.log('error', response);
-                    $('#button-reset').attr("disabled", false);
                 },
                 success: function(data) {
                     setResetStatus("Reset completed, reboot your camera.");
+                },
+                complete: function() {
+                    $('#button-reset').attr("disabled", false);
                 }
             });
         }
     }
 
-    function upgradeFirmware() {
-        $('#button-upgrade').attr("disabled", true);
-        setFwStatus("Firmware download in progress.");
-        $.ajax({
-            type: "GET",
-            url: 'cgi-bin/fw_upgrade.sh?get=upgrade',
-            error: function(response) {
-                console.log('error', response);
-                $('#button-upgrade').attr("disabled", false);
-            },
-            success: function(response) {
-                setFwStatus(response);
-                waitForUpgrade("button-upgrade");
-            }
-        });
-    }
-    
-    function preupgradeFirmware() {
-        $('#button-preupgrade').attr("disabled", true);
-        setPreFwStatus("Pre-Release Firmware download in progress.");
-        $.ajax({
-            type: "GET",
-            url: 'cgi-bin/fw_upgrade.sh?get=preupgrade',
-            error: function(response) {
-                console.log('error', response);
-                $('#button-preupgrade').attr("disabled", false);
-            },
-            success: function(response) {
-                setPreFwStatus(response);
-                waitForUpgrade("button-preupgrade");
-            }
-        });
-    }
-    
-    function waitForUpgrade(buttonType) {
+    // The camera reboots twice (once to swap the folder, once to start the
+    // new firmware), so wait for it to answer and then go home.
+    function waitForUpgrade() {
+        var seenOffline = false;
         setInterval(function() {
             $.ajax({
                 url: 'index.html',
                 cache: false,
                 success: function(data) {
-                    if (buttonType === "button-upgrade") {
-                        setFwStatus("Camera is upgrading.");
-                    } else if (buttonType === "button-preupgrade") {
-                        setPreFwStatus("Pre-upgrade in progress...");
+                    if (seenOffline) {
+                        setFwStatus("Camera is back online, redirecting to home.");
+                        window.location.href = "index.html";
                     }
-
-                    $('#' + buttonType).attr("disabled", false);
-                    window.location.href = "index.html";
                 },
                 error: function(data) {
-                    setFwStatus("Waiting for the camera to come back online...");
-                    setPreFwStatus("Waiting for the camera to come back online...");
+                    seenOffline = true;
+                    setFwStatus("Installing: waiting for the camera to come back online...");
                 },
                 timeout: 3000,
             });
         }, 5000);
     }
 
-    
     function setRebootStatus(text) {
         $('input[type="text"][data-key="STATUS"]').prop('value', text);
     }
@@ -215,184 +242,18 @@ APP.maintenance = (function($) {
     function setFwStatus(text) {
         $('input[type="text"][data-key="FW"]').prop('value', text);
     }
-    
-    function setPreFwStatus(text) {
-        $('input[type="text"][data-key="PREFW"]').prop('value', text);
-    }
 
     function getFwStatus() {
         $.ajax({
             type: "GET",
-            url: 'cgi-bin/fw_upgrade.sh?get=info',
+            url: 'cgi-bin/status.json',
             dataType: "json",
             error: function(response) {
                 console.log('error', response);
                 setFwStatus("Error getting fw info");
             },
             success: function(data) {
-                if (data.checking) {
-                    // The camera is checking GitHub in the background -
-                    // re-poll until the check lands in the cache.
-                    setFwStatus("Installed: " + data.fw_version + " - checking for updates...");
-                    setTimeout(getFwStatus, 5000);
-                    return;
-                }
-                setFwStatus("Installed: " + data.fw_version + " - Available: " + data.latest_fw);
-                if (data.fw_version == data.latest_fw) {
-                    $('#button-upgrade').attr("disabled", true);
-                }
-            }
-        });
-    }
-    
-    function getPreFwStatus() {
-        $.ajax({
-            type: "GET",
-            url: 'cgi-bin/fw_upgrade.sh?get=info',
-            dataType: "json",
-            error: function(response) {
-                console.log('error', response);
-                setPreFwStatus("Error getting fw info");
-            },
-            success: function(data) {
-                if (data.checking) {
-                    setPreFwStatus("Installed: " + data.fw_version + " - checking for pre-releases...");
-                    setTimeout(getPreFwStatus, 5000);
-                    return;
-                }
-                setPreFwStatus("Installed: " + data.fw_version + " - Available: " + data.prerelease_fw);
-                if (data.fw_version == data.prerelease_fw) {
-                    $('#button-preupgrade').attr("disabled", true);
-                }
-            }
-        });
-    }
-    
-    function initFwPackage() {
-        fwpkgUploadButton=$("#button-fwpkg-upload");
-        fwpkgInstallButton=$("#button-fwpkg-install");
-        fwpkgStatus=$("#fwpkg-status");
-        $.ajax({
-            type: "GET",
-            url: 'cgi-bin/update_backend.sh',
-            dataType: "json",
-            success: function(response) {
-                $.each(response, function (key, state) {
-                    configs[key]=state;
-                });
-                if(response["IS_SD_PRESENT"]=="NO") {
-                    $("#fwpkg-tbody").text("An SD card must be present in the camera to install a firmware package.");
-                    fwpkgInstallButton.prop('disabled', true);
-                }
-            },
-            error: function(response) {
-                console.log('error', response);
-            }
-        });
-    }
-
-    function updateFwPkgStatus(text)
-    {
-        if(fwpkgStatus)
-            fwpkgStatus.text(text);
-    }
-
-    function uploadFwPackage()
-    {
-        if(configs["IS_SD_PRESENT"]=="NO")
-        {
-            alert("An SD card must be present in the camera to install a firmware package.");
-            return;
-        }
-
-        var fileInput=document.getElementById("file-fwpkg");
-        if(!fileInput || !fileInput.files || fileInput.files.length==0)
-        {
-            alert("Choose a .tgz package file first.");
-            return;
-        }
-
-        var fname=fileInput.files[0].name;
-        if(!fname.toLowerCase().endsWith(".tgz"))
-        {
-            alert("Only .tgz packages are supported.");
-            return;
-        }
-
-        fwpkgUploadButton.prop('value', 'Uploading...');
-        updateFwPkgStatus("Uploading " + fname + " ... this can take a while.");
-
-        var fd = new FormData();
-        fd.append('file', fileInput.files[0]);
-        $.ajax({
-            url: "cgi-bin/upload.sh?file=fw_upload.tgz",
-            type: 'POST',
-            data: fd,
-            cache: false,
-            contentType: false,
-            processData: false,
-            // The camera's Wi-Fi link is slow (~1 MB in 7 s), so show
-            // the transfer percentage - a frozen "Uploading..." makes
-            // users think the upload is dead and abort it.
-            xhr: function() {
-                var x = new XMLHttpRequest();
-                x.upload.addEventListener("progress", function(e) {
-                    if (e.lengthComputable) {
-                        updateFwPkgStatus("Uploading " + fname + " ... " + Math.round(e.loaded / e.total * 100) + "%");
-                    }
-                });
-                return x;
-            },
-            success: function(data){
-                fwpkgUploadButton.prop('value', 'Upload');
-                if (data && String(data.error) === "true") {
-                    // The CGI verified the transfer and found it short.
-                    updateFwPkgStatus((data.message || "Upload failed.") + " Please retry.");
-                    return;
-                }
-                fwpkgUploaded=true;
-                fwpkgInstallButton.prop('disabled', false);
-                updateFwPkgStatus("Package uploaded. Ready to install.");
-            },
-            error: function(xhr){
-                fwpkgUploadButton.prop('value', 'Upload');
-                if (xhr && xhr.status === 0) {
-                    // Network-level failure: the connection dropped
-                    // before the transfer finished.
-                    updateFwPkgStatus("Upload failed - the connection dropped before the transfer finished. Please retry.");
-                } else {
-                    updateFwPkgStatus("Upload failed (HTTP " + (xhr ? xhr.status : "unknown") + "). Please retry.");
-                }
-            }
-        });
-    }
-
-    function installFwPackage()
-    {
-        if(!fwpkgUploaded)
-        {
-            alert("Upload a package first.");
-            return;
-        }
-
-        if(!confirm("Install the uploaded package?\nThe camera will reboot and take a couple of minutes."))
-            return;
-
-        fwpkgInstallButton.prop('value', 'Installing...');
-        updateFwPkgStatus("Installing. The camera will reboot in a few seconds.");
-
-        $.ajax({
-            url: "cgi-bin/fw_upgrade.sh?get=tgz",
-            type: "GET",
-            timeout: 30000,
-            success: function(data){
-                if(String(data).indexOf("Download completed") >= 0)
-                    updateFwPkgStatus(data + " The camera will reboot shortly.");
-                else
-                    updateFwPkgStatus(data);
-            },
-            error: function(){
-                updateFwPkgStatus("Install started. The camera will reboot shortly.");
+                setFwStatus("Installed firmware: " + data.fw_version);
             }
         });
     }
