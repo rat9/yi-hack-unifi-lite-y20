@@ -135,6 +135,17 @@ if [ -f "/tmp/sd/recover/mtdblock2_recover.bin" ]; then
 fi
 $YI_HACK_PREFIX/script/check_conf.sh
 
+# unifi-lite: a camera without a name (fresh card, or an empty hostname file)
+# gets yi-<last 4 hex digits of its MAC>, like the Allwinner cameras.
+if [ ! -s $YI_HACK_PREFIX/etc/hostname ] || [ "$(cat $YI_HACK_PREFIX/etc/hostname)" == "(none)" ]; then
+    MAC=$(sed 's/://g' /sys/class/net/wlan0/address 2>/dev/null | cut -c9-12)
+    if [ -n "$MAC" ]; then
+        echo "yi-$MAC" > $YI_HACK_PREFIX/etc/hostname
+    else
+        echo "yi-hack" > $YI_HACK_PREFIX/etc/hostname
+    fi
+fi
+
 hostname -F $YI_HACK_PREFIX/etc/hostname
 
 export TZ=$(get_config TIMEZONE)
