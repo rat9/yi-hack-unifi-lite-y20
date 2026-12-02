@@ -86,6 +86,15 @@ rm -f $YI_HACK_PREFIX/www/cgi-bin/core
 
 touch /tmp/httpd.conf
 
+# unifi-lite: finish a firmware update uploaded from the web page. The new
+# folder (yi-hack-v5.new) replaces this one, keeping etc. The swap runs from
+# /tmp because it renames the folder this script lives in.
+if [ -d /tmp/sd/yi-hack-v5.new ]; then
+    cp -f $YI_HACK_PREFIX/script/fw_swap.sh /tmp/fw_swap.sh
+    sh /tmp/fw_swap.sh /tmp/sd
+    # only reached when there was nothing complete to install
+fi
+
 if [ -f $YI_HACK_UPGRADE_PATH/yi-hack-v5/fw_upgrade_in_progress ]; then
     echo "#!/bin/sh" > /tmp/fw_upgrade_2p.sh
     echo "# Complete fw upgrade and restore configuration" >> /tmp/fw_upgrade_2p.sh
@@ -215,35 +224,15 @@ if [[ $(get_config NTPD) == "yes" ]] ; then
     sleep 5 && ntpd -p $(get_config NTP_SERVER) &
 fi
 
-if [[ $(get_config DISABLE_CLOUD) == "no" ]] ; then
+# unifi-lite: the cloud stays off (no p2p_tnp, oss, watch_process) and the
+# time OSD is always on, whatever system.conf says
+if true ; then
     (
         cd /home/app
         killall dispatch
         LD_PRELOAD=/home/yi-hack-v5/lib/ipc_multiplex.so ./dispatch &
         sleep 3
-        if [[ $(get_config TIME_OSD) == "yes" ]] ; then
-            echo -ne '\x01\x00\x00\x00' | dd of=/tmp/mmap.info bs=1 seek=0 count=4 conv=notrunc
-        fi
-        LD_LIBRARY_PATH="/home/yi-hack-v5/lib:/lib:/home/lib:/home/app/locallib:/home/hisiko/hisilib" ./rmm &
-        sleep 8
-        ./mp4record &
-        ./cloud &
-        ./p2p_tnp &
-        if [[ $(cat /home/app/.camver) != "yi_dome" ]] ; then
-            ./oss &
-        fi
-        ./watch_process &
-    )
-fi
-if [[ $(get_config DISABLE_CLOUD) == "yes" ]] ; then
-    (
-        cd /home/app
-        killall dispatch
-        LD_PRELOAD=/home/yi-hack-v5/lib/ipc_multiplex.so ./dispatch &
-        sleep 3
-        if [[ $(get_config TIME_OSD) == "yes" ]] ; then
-            echo -ne '\x01\x00\x00\x00' | dd of=/tmp/mmap.info bs=1 seek=0 count=4 conv=notrunc
-        fi
+        echo -ne '\x01\x00\x00\x00' | dd of=/tmp/mmap.info bs=1 seek=0 count=4 conv=notrunc
         LD_LIBRARY_PATH="/home/yi-hack-v5/lib:/lib:/home/lib:/home/app/locallib:/home/hisiko/hisilib" ./rmm &
 		sleep 8
         if [[ $(get_config REC_WITHOUT_CLOUD) == "yes" ]] ; then
@@ -282,12 +271,6 @@ mkdir -p $YI_HACK_PREFIX/etc/dropbear
     fi
     chmod 0600 $YI_HACK_PREFIX/etc/dropbear/*
     dropbear -R -B
-fi
-
-if [[ $(get_config MQTT) == "yes" ]] ; then
-    mqttv4 -t local &
-    mqtt-config &
-    $YI_HACK_PREFIX/script/conf2mqtt.sh &
 fi
 
 if [[ $RTSP_PORT != "554" ]] ; then
@@ -345,8 +328,19 @@ if [[ $(get_config RTSP) == "yes" ]] ; then
         if [[ $(get_config ONVIF_PROFILE) == "high" ]] || [[ $(get_config ONVIF_PROFILE) == "both" ]] ; then
             ONVIF_PROFILE_0="name=Profile_0\nwidth=$HIGHWIDTH\nheight=$HIGHHEIGHT\nurl=rtsp://$RTSP_USERPWD%s$D_RTSP_PORT/ch0_0.h264\nsnapurl=http://$RTSP_USERPWD%s$D_HTTPD_PORT/cgi-bin/snapshot.sh?res=high$WATERMARK\ntype=H264"
         fi
-    rRTSPServer -r $RRTSP_RES -a $RRTSP_AUDIO -p $RRTSP_PORT -u $RRTSP_USER -w $RRTSP_PWD &
     fi
+    # unifi-lite: the RTSP server starts for every stream setting (it was
+    # only started here for "both"; "high" and "low" waited for the watchdog)
+    # (-u/-w only with a login set, like wd_rtsp.sh: a bare "-u -w" would
+    # take "-w" as the user name)
+    RRTSP_AUTH=""
+    if [ -n "$RRTSP_USER" ]; then
+        RRTSP_AUTH="-u $RRTSP_USER"
+    fi
+    if [ -n "$RRTSP_PWD" ]; then
+        RRTSP_AUTH="$RRTSP_AUTH -w $RRTSP_PWD"
+    fi
+    rRTSPServer -r $RRTSP_RES -a $RRTSP_AUDIO -p $RRTSP_PORT $RRTSP_AUTH &
 #Seems to be killing the resource - fixed via #153
     $YI_HACK_PREFIX/script/wd_rtsp.sh &
 #The above section (except ONVIF) to be also copied to service.sh
@@ -426,31 +420,8 @@ if [[ $(get_config ONVIF) == "yes" ]] ; then
     echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
     echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
     echo "input_file=/tmp/onvif_notify_server/motion_alarm" >> $ONVIF_SRVD_CONF
-    echo "#Event 1" >> $ONVIF_SRVD_CONF
-    echo "topic=tns1:RuleEngine/MyRuleDetector/PeopleDetect" >> $ONVIF_SRVD_CONF
-    echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
-    echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
-    echo "input_file=/tmp/onvif_notify_server/human_detection" >> $ONVIF_SRVD_CONF
-    echo "#Event 2" >> $ONVIF_SRVD_CONF
-    echo "topic=tns1:RuleEngine/MyRuleDetector/VehicleDetect" >> $ONVIF_SRVD_CONF
-    echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
-    echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
-    echo "input_file=/tmp/onvif_notify_server/vehicle_detection" >> $ONVIF_SRVD_CONF
-    echo "#Event 3" >> $ONVIF_SRVD_CONF
-    echo "topic=tns1:RuleEngine/MyRuleDetector/DogCatDetect" >> $ONVIF_SRVD_CONF
-    echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
-    echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
-    echo "input_file=/tmp/onvif_notify_server/animal_detection" >> $ONVIF_SRVD_CONF
-    echo "#Event 4" >> $ONVIF_SRVD_CONF
-    echo "topic=tns1:RuleEngine/MyRuleDetector/BabyCryingDetect" >> $ONVIF_SRVD_CONF
-    echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
-    echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
-    echo "input_file=/tmp/onvif_notify_server/baby_crying" >> $ONVIF_SRVD_CONF
-    echo "#Event 5" >> $ONVIF_SRVD_CONF
-    echo "topic=tns1:AudioAnalytics/Audio/DetectedSound" >> $ONVIF_SRVD_CONF
-    echo "source_name=VideoSourceConfigurationToken" >> $ONVIF_SRVD_CONF
-    echo "source_value=VideoSourceToken" >> $ONVIF_SRVD_CONF
-    echo "input_file=/tmp/onvif_notify_server/sound_detection" >> $ONVIF_SRVD_CONF
+    # unifi-lite: motion only. The AI (people, vehicle, pet), baby crying and
+    # sound events need features this firmware keeps off.
 
     chmod 0600 $ONVIF_SRVD_CONF
     onvif_simple_server --conf_file $ONVIF_SRVD_CONF
@@ -465,16 +436,11 @@ fi
 framefinder $MODEL_SUFFIX &
 
 # Add crontab
-# Build both entries in one write: the crontab file lives on persistent storage, so the
-# previous second rewrite clobbered a user-supplied CRONTAB with the FREE_SPACE entry
-CRONTAB=$(get_config CRONTAB)
+# unifi-lite: no user crontab (the expert CRONTAB setting is gone), only the
+# SD card cleaning
 FREE_SPACE=$(get_config FREE_SPACE)
 CRONTAB_CONTENT=""
-if [ ! -z "$CRONTAB" ]; then
-    CRONTAB_CONTENT="$CRONTAB
-"
-fi
-if [ "$FREE_SPACE" != "0" ]; then
+if [ -n "$FREE_SPACE" ] && [ "$FREE_SPACE" != "0" ]; then
     CRONTAB_CONTENT="${CRONTAB_CONTENT}0 * * * * /tmp/sd/yi-hack-v5/script/clean_records.sh $FREE_SPACE
 "
 fi
@@ -487,26 +453,16 @@ fi
 
 /usr/sbin/crond -c /var/spool/cron/crontabs/
 
-# Add MQTT Advertise
-if [ -f "$YI_HACK_PREFIX/script/mqtt_advertise/startup.sh" ]; then
-    $YI_HACK_PREFIX/script/mqtt_advertise/startup.sh
-fi
-
 # Remove log files written to SD on boot containing the WiFi password
 #rm -f "/tmp/sd/log/log_first_login.tar.gz"
 #rm -f "/tmp/sd/log/log_login.tar.gz"
 #rm -f "/tmp/sd/log/log_p2p_clr.tar.gz"
 #rm -f "/tmp/sd/log/log_wifi_connected.tar.gz"
 
-if [[ $(get_config FTP_UPLOAD) == "yes" ]] ; then
-    $YI_HACK_PREFIX/script/ftppush.sh start &
-fi
-
 if [ -f "/tmp/sd/yi-hack-v5/startup.sh" ]; then
     /tmp/sd/yi-hack-v5/startup.sh
 fi
 
-# First run on startup, then every day via crond
-$YI_HACK_PREFIX/script/check_update.sh
-
-crond -c $YI_HACK_PREFIX/etc/crontabs
+# unifi-lite: no online update check (check_update.sh and its daily
+# crontab are gone): GitHub releases would replace this firmware. Updates
+# are uploaded from the Maintenance page instead.
