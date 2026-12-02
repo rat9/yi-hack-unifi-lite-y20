@@ -4,8 +4,94 @@
         <hr class="tiny-margin"/>
 
         <div class="row">
-            <p>Here you can see some info and stats about your camera.</p>
+            <p>Live health of this camera and its UniFi Protect services. Refreshes every 10 seconds.</p>
         </div>
+
+        <div class="cam-hero">
+            <img id="cam_img" alt="" style="display: none;"/>
+            <div class="cam-info">
+                <div class="cam-name" id="cam_name">-</div>
+                <div class="cam-model" id="cam_model"></div>
+                <div class="cam-meta" id="cam_meta"></div>
+            </div>
+        </div>
+
+        <h5 class="tiny-margin strong">Dashboard</h5>
+        <hr class="no-margin"/>
+
+        <div class="stat-grid">
+            <div class="stat-tile" id="tile_rtsp">
+                <div class="stat-label">RTSP stream</div>
+                <div class="stat-value" id="st_rtsp">-</div>
+                <div class="stat-sub" id="st_rtsp_clients"></div>
+            </div>
+            <div class="stat-tile" id="tile_onvif">
+                <div class="stat-label">ONVIF events</div>
+                <div class="stat-value" id="st_onvif">-</div>
+                <div class="stat-sub">Motion to Protect</div>
+            </div>
+            <div class="stat-tile" id="tile_wsdd">
+                <div class="stat-label">Discovery</div>
+                <div class="stat-value" id="st_wsdd">-</div>
+                <div class="stat-sub">ONVIF WS-Discovery</div>
+            </div>
+            <div class="stat-tile" id="tile_motion">
+                <div class="stat-label">Motion</div>
+                <div class="stat-value" id="st_motion">-</div>
+                <div class="stat-sub">Right now</div>
+            </div>
+            <div class="stat-tile" id="tile_uptime">
+                <div class="stat-label">Uptime</div>
+                <div class="stat-value" id="st_uptime">-</div>
+                <div class="stat-sub">Since last reboot</div>
+            </div>
+            <div class="stat-tile" id="tile_load">
+                <div class="stat-label">Load average</div>
+                <div class="stat-value" id="st_load">-</div>
+                <div class="stat-sub" id="st_load_sub"></div>
+                <div class="stat-bar"><span id="bar_load"></span></div>
+            </div>
+            <div class="stat-tile" id="tile_wifi">
+                <div class="stat-label">Wi-Fi signal</div>
+                <div class="stat-value" id="st_wifi">-</div>
+                <div class="stat-sub" id="st_wifi_dbm"></div>
+                <div class="stat-bar"><span id="bar_wifi"></span></div>
+            </div>
+            <div class="stat-tile" id="tile_mem">
+                <div class="stat-label">Free memory</div>
+                <div class="stat-value" id="st_mem">-</div>
+                <div class="stat-sub" id="st_mem_total"></div>
+                <div class="stat-bar"><span id="bar_mem"></span></div>
+            </div>
+            <div class="stat-tile" id="tile_sd">
+                <div class="stat-label">SD card free</div>
+                <div class="stat-value" id="st_sd">-</div>
+                <div class="stat-sub" id="st_sd_size"></div>
+                <div class="stat-bar"><span id="bar_sd"></span></div>
+            </div>
+            <div class="stat-tile" id="tile_temp" style="display: none;">
+                <div class="stat-label">CPU temp</div>
+                <div class="stat-value" id="st_temp">-</div>
+            </div>
+        </div>
+
+        <div class="wd-last">Last watchdog event: <span id="st_wd_last">-</span></div>
+
+        <h5 class="tiny-margin strong">Connections</h5>
+        <hr class="no-margin"/>
+
+        <table class="u-full-width padded-table conn-table">
+            <thead>
+            <tr>
+                <th>Service</th>
+                <th>From</th>
+                <th>Connections</th>
+            </tr>
+            </thead>
+            <tbody id="conn_body">
+            <tr><td colspan="3">-</td></tr>
+            </tbody>
+        </table>
 
         <h5 class="tiny-margin strong">Links</h5>
         <hr class="no-margin"/>
@@ -33,9 +119,10 @@
                 <td id="td_low_res_snapshot"></td>
             </tr>
             <tr class="row">
-                <td>GitHub project</td>
+                <td>Based on</td>
                 <td><a href="https://github.com/alienatedsec/yi-hack-v5">yi-hack-v5</a></td>
             </tr>
+            </tbody>
         </table>
 
         <h5 class="tiny-margin strong">System</h5>
@@ -43,13 +130,12 @@
 
         <table class="u-full-width padded-table">
             <tbody>
-            <tr class="row">
             <tr>
                 <td>Hostname</td>
                 <td id="hostname"></td>
             </tr>
             <tr>
-                <td>Hack (SD) Firmware Version</td>
+                <td>Firmware Version (SD)</td>
                 <td id="fw_version"></td>
             </tr>
             <tr>
@@ -67,14 +153,10 @@
             <tr>
                 <td>Hardware ID</td>
                 <td id="hardware_id"></td>
-            </tr>		
+            </tr>
             <tr>
                 <td>Serial Number</td>
                 <td id="serial_number"></td>
-            </tr>
-            <tr>
-                <td>PTZ</td>
-                <td id="ptz"></td>
             </tr>
             <tr>
                 <td>Local Time</td>

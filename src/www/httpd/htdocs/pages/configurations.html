@@ -9,7 +9,8 @@
         <hr class="tiny-margin"/>
         <div class="row">
             <p>
-                In this page you can enable and disable services, change the camera hostname, disable the cloud features and more.
+                In this page you can change the camera name, the streams and the login. The services UniFi Protect
+                needs are always on and the Yi cloud is always off.
             </p>
         </div>
         <h4 class="no-margin">General</h4>
@@ -37,41 +38,18 @@
                         </td>
                     </tr>
                     <tr class="row">
-                        <td>Disable Cloud</td>
+                        <td>Yi Cloud</td>
                         <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="DISABLE_CLOUD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
                             <span class="switch-description">
-                                Disable the Yi App and all the Cloud features (aka private mode).
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Recording without Cloud</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="REC_WITHOUT_CLOUD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable recording on the SD card even with the Cloud features disabled. (It takes effect only if the "Disable Cloud" option is enabled).
+                                <span class="always-on">Always off</span>: no Yi app, no cloud connection. The time is shown on the video (time OSD), always on.
                             </span>
                         </td>
                     </tr>
                     <tr class="row">
                         <td>RTSP</td>
                         <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="RTSP"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
                             <span class="switch-description">
-                                Enable RTSP Server.
+                                <span class="always-on">Always on</span>: UniFi Protect records this video stream.
                             </span>
                         </td>
                     </tr>
@@ -91,48 +69,10 @@
                         </td>
                     </tr>
                     <tr class="row">
-                        <td>RTSP Audio</td>
-                        <td>
-                            <div class="standard-select">
-                                <select data-key="RTSP_AUDIO" id="RTSP_AUDIO">
-                                    <option value="no">Disabled (default)</option>
-                                    <option value="yes">Enabled</option>
-                                    <!-- <option value="pcm">pcm</option> 
-                                    <option value="alaw">alaw</option>
-                                    <option value="ulaw">ulaw</option>
-                                    <option value="aac">aac (cpu expensive)</option>-->
-                                </select>
-                            </div>
-                            <span class="switch-description">
-                                Enable/disable audio for RTSP stream.
-                                <br/>
-                                <span class="strong">WARNING: this is an experimental feature.</span>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
                         <td>ONVIF</td>
                         <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="ONVIF"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
                             <span class="switch-description">
-                                Enable ONVIF Server.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>ONVIF WS-Discovery</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="ONVIF_WSDD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable WS-Discovery daemon for ONVIF service.
+                                <span class="always-on">Always on</span>, with WS-Discovery: UniFi Protect uses it to find and adopt the camera and to get motion events.
                             </span>
                         </td>
                     </tr>
@@ -146,6 +86,9 @@
                                     <option value="both">Both</option>
                                 </select>
                             </div>
+                            <span class="switch-description">
+                                Used when RTSP Stream is Both.
+                            </span>
                         </td>
                     </tr>
                     <tr class="row">
@@ -169,23 +112,6 @@
                         </td>
                     </tr>
                     <tr class="row">
-                        <td>Enable/disable time OSD</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="TIME_OSD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable/disable time OSD in the upper left corner.
-                            </span>
-                                <br/>
-                            <span class="italic">
-                                It works only if the cam doesn't show osd natively.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
                         <td>Snapshot</td>
                         <td>
                             <label class="switch small">
@@ -195,8 +121,6 @@
                             </label>
                             <span class="switch-description">
                                 Enable snapshot feature.
-                                <br/>
-                                If you want to use this feature, enable swap file to avoid memory problems.
                             </span>
                         </td>
                     </tr>
@@ -209,7 +133,7 @@
                                 <span class="switch-text"></span>
                             </label>
                             <span class="switch-description">
-                                Take low resolution snapshots only and no watermark (useful for avoiding memory problems).
+                                Take low resolution snapshots only and no watermark (on by default: high resolution snapshots need more memory than this camera has free).
                             </span>
                         </td>
                     </tr>
@@ -224,6 +148,14 @@
                 <table class="u-full-width padded-table config-table">
                     <tbody>
                     <tr class="row">
+                        <td>Web server</td>
+                        <td>
+                            <span class="switch-description">
+                                <span class="always-on">Always on</span>: this page and the ONVIF service.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
                         <td>SSH</td>
                         <td>
                             <label class="switch small">
@@ -232,52 +164,7 @@
                                 <span class="switch-text"></span>
                             </label>
                             <span class="switch-description">
-                                Enable or disable the SSH server.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>FTP</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="FTPD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable or disable the FTP server.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Legacy FTP</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="BUSYBOX_FTPD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Switch to the legacy BusyBox FTP server.
-                            </span>
-                                <br/>
-                            <span class="italic">
-                                NOTE: If you are trying to disable Pure-FTPd as mentioned in <a target="_blank" href="https://github.com/shadow-1/yi-hack-v3/issues/129#issuecomment-361723075">this issue</a> you can enable this option instead of manually editing the system.sh file.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Telnet</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="TELNETD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable or disable the Telnet server.
-                                <br/>
-                                <span class="strong">WARNING: Telnet is NOT a secure protocol and should be avoided. Enable only if it's really necessary.</span>
+                                Enable or disable the SSH server (off by default). Set a Root Password below before turning it on.
                             </span>
                         </td>
                     </tr>
@@ -290,7 +177,7 @@
                                 <span class="switch-text"></span>
                             </label>
                             <span class="switch-description">
-                                Enable or disable the Network Time Protocol Daemon. This is required to sync the time on the camera if the cloud features are disabled.
+                                Enable or disable the Network Time Protocol Daemon. This is required to sync the time on the camera, since the cloud is off.
                             </span>
                         </td>
                     </tr>
@@ -304,34 +191,6 @@
                         </td>
                     </tr>
                     <tr class="row">
-                        <td>HTTPD</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="HTTPD"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable or disable the Web Server.
-                                <br/>
-                                <span class="strong">WARNING: If disabled, you won't have access to this page.</span>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Proxychains-ng</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="PROXYCHAINSNG"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Proxychains-ng is a way to bypass the region restrictions imposed by Yi when using a Chinese camera outside China. See the GitHub page for more info on how to configure it.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
                         <td>Swap File</td>
                         <td>
                             <label class="switch small">
@@ -340,7 +199,7 @@
                                 <span class="switch-text"></span>
                             </label>
                             <span class="switch-description">
-                                Enable swap file on SD card. This option will create a file (/tmp/sd/swapfile) to expand your memory. (enforced by default on yi_home and yi_dome) - also recommended for mqtt and HomeAssistant integration.
+                                Enable swap file on SD card (on by default). This option will create a file (/tmp/sd/swapfile) to expand the camera's small memory.
                             </span>
                         </td>
                     </tr>
@@ -407,38 +266,7 @@
                         <td>
                             <input class="u-full-width" type="password" placeholder="" data-key="SSH_PASSWORD" id="SSH_PASSWORD"/>
                             <span class="switch-description">
-                                Password for SSH, Telnet and FTP root user (default empty).
-                                <br/>
-                                Allowed special chars: \ | ! &quot; $ % &amp; / ( ) &apos; ? ^ [ ] @ &lt; &gt; , ; . : - _
-                            </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <h4 class="no-margin">Expert</h4>
-        <hr class="tiny-margin"/>
-        <div class="row">
-            <div class="twelve columns configs-switch">
-                <table class="u-full-width padded-table config-table">
-                    <tbody>
-                    <tr class="row">
-                        <td>Crontab</td>
-                        <td>
-                            <span class="switch-description" style="font-family:'Lucida Console', Courier, monospace; font-size:12px;">
-# +------------ Minute            (range: 0-59)<br/>
-# | +---------- Hour              (range: 0-23)<br/>
-# | | +-------- Day of the Month  (range: 1-31)<br/>
-# | | | +------ Month of the Year (range: 1-12)<br/>
-# | | | | +---- Day of the Week   (range: 0-6, sunday to saturday)<br/>
-# | | | | |<br/>
-# * * * * * &lt;command to execute&gt;<br/>
-                            </span>
-                            <textarea class="u-full-width" rows="4" cols="50" data-key="CRONTAB" id="CRONTAB"></textarea>
-                            <span class="switch-description">
-                                Insert here your scheduled process using crontab syntax.
+                                Password for the SSH root user (default empty).
                                 <br/>
                                 Allowed special chars: \ | ! &quot; $ % &amp; / ( ) &apos; ? ^ [ ] @ &lt; &gt; , ; . : - _
                             </span>
