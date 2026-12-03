@@ -178,7 +178,7 @@ String.prototype.format = function() {
 
 // Wait for document to load
 document.addEventListener("DOMContentLoaded", function(event) {
-    document.documentElement.setAttribute("data-theme", window.localStorage.getItem('data-theme') || "light");
+    document.documentElement.setAttribute("data-theme", window.localStorage.getItem('data-theme') || "dark");
 
     // Get our button switcher
     var themeSwitcher = document.getElementById("theme-switcher");
