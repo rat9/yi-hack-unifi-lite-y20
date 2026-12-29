@@ -25,6 +25,9 @@ APP.maintenance = (function($) {
         $(document).on("click", '#button-wdlog', function(e) {
             getWdLog();
         });
+        $(document).on("click", '#button-resources', function(e) {
+            getResources();
+        });
         $(document).on("click", '#button-fw-upload', function(e) {
             uploadFirmware();
         });
@@ -47,6 +50,28 @@ APP.maintenance = (function($) {
             },
             complete: function() {
                 $('#button-wdlog').attr("disabled", false);
+            }
+        });
+    }
+
+    // unifi-lite: only runs when asked, measuring adds load itself
+    function getResources() {
+        $('#button-resources').attr("disabled", true);
+        $('#resources').val("Measuring, please wait...");
+        $.ajax({
+            type: "GET",
+            url: 'cgi-bin/resources.sh',
+            dataType: "text",
+            cache: false,
+            timeout: 60000,
+            error: function(response) {
+                $('#resources').val("Error measuring, try again.");
+            },
+            success: function(text) {
+                $('#resources').val(text);
+            },
+            complete: function() {
+                $('#button-resources').attr("disabled", false);
             }
         });
     }
