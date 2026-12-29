@@ -60,8 +60,7 @@ APP.camera_settings = (function ($) {
                 'sensitivity=' + configs["SENSITIVITY"] +
                 '&led=' + configs["LED"] +
                 '&ir=' + configs["IR"] +
-                '&rotate=' + configs["ROTATE"] +
-                '&mic=' + configs["MIC"],
+                '&rotate=' + configs["ROTATE"],
             dataType: "json",
             success: function(response) {
                 saveStatusElem.text("Saved");

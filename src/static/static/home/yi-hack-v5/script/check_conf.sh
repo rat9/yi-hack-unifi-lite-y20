@@ -176,9 +176,11 @@ done
 # are not used (the save-on-motion switch is only hidden from the web page,
 # its value is left alone). Motion detection stays
 # on: it is what sends ONVIF motion events to UniFi Protect. The camera
-# on/off switch is not on the web page any more, so it stays on.
+# on/off switch and the microphone (audio is not used) are not on the web
+# page any more: the camera stays on, the microphone off.
 LOCKED_CAM="
 SWITCH_ON=yes
+MIC=no
 MOTION_DETECTION=yes
 AI_HUMAN_DETECTION=no
 AI_VEHICLE_DETECTION=no
