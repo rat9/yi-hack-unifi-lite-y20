@@ -181,7 +181,9 @@ void main(int argc, char ** argv)
             parse_message(buffer, bytes_read);
         }
 
-        usleep(500 * 1000);
+        // unifi-lite: was 500 ms. At 2 messages/s the queue (64) fills up and
+        // motion start/stop messages are lost, leaving motion stuck.
+        usleep(1000);
     }
 
     ipc_stop();

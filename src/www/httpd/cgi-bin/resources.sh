@@ -8,6 +8,11 @@ printf "Content-type: text/plain\r\n"
 printf "Cache-Control: no-cache\r\n\r\n"
 
 SECS=5
+# Count the camera's internal messages meanwhile, on a queue nobody else reads
+MSGS=/tmp/resources_msgs.$$
+/tmp/sd/yi-hack-v5/bin/ipc_read -d -n 9 >/dev/null 2>$MSGS &
+READER=$!
+trap 'kill $READER 2>/dev/null; rm -f $MSGS' EXIT
 
 snap()
 {
@@ -46,6 +51,12 @@ snap()
             printf "%6.1f %9d  %-5s %6d  %s\n", 100 * cpu[b] / t, kb[b], st[b], id[b], nm[b]
         }
     }'
+
+kill $READER 2>/dev/null
+printf "\n"
+awk '
+    /^Parsing message/ { getline; n++; k = $9 " " $10; if (k == "7c 00") k = k " (motion start)"; if (k == "7d 00") k = k " (motion stop)"; c[k]++ }
+    END { printf "Internal messages while measuring: %d\n", n; for (k in c) printf "%6d  type %s\n", c[k], k }' $MSGS
 
 printf "\nLoad (1, 5, 15 min): %s\n" "$(cut -d' ' -f1-3 /proc/loadavg)"
 grep -E '^(MemTotal|MemFree|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo

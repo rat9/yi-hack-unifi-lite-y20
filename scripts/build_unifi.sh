@@ -24,6 +24,8 @@
 #             check_conf.sh writes them at boot when missing, and copying
 #             the folder over an existing card keeps the camera's own),
 #             defaults.tar.bz2 removed (reset.sh no longer uses it)
+#   bin/      ipc2file and ipc_read patched: 1 ms pause per message instead
+#             of 500 ms (see patch_pause below)
 #   fw_upgrade_in_progress removed (only used by the official upgrader)
 #   version   set to the UniFi-Lite version
 
@@ -73,6 +75,25 @@ for D in pages js css images cgi-bin; do
 done
 rm -f "$SDF/www/index.html" "$SDF/www/index.html.gz"
 cp -r src/www/_install/www/. "$SDF/www/"
+
+# The release programs pause 500 ms after every message, so their queue fills
+# up and motion start/stop messages are lost (motion stuck on or missed). The
+# source here is fixed too, but there is no cross compiler: change the one
+# constant in the binary, and stop if it is not found exactly once.
+patch_pause() {
+    python3 -I - "$1" <<'EOF'
+import sys
+p = sys.argv[1]
+d = open(p, "rb").read()
+old = (500 * 1000).to_bytes(4, "little")
+if d.count(old) != 1 or d.find(old) % 4:
+    sys.exit("ERROR: %s: pause constant not found exactly once" % p)
+open(p, "wb").write(d.replace(old, (1000).to_bytes(4, "little")))
+EOF
+}
+echo "=== Patching ipc2file and ipc_read"
+patch_pause "$SDF/bin/ipc2file"
+patch_pause "$SDF/bin/ipc_read"
 
 rm -f "$SDF/fw_upgrade_in_progress"
 printf "%s\n" "$VERSION" > "$SDF/version"
