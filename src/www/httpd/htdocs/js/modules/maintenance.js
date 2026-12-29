@@ -7,6 +7,7 @@ APP.maintenance = (function($) {
         setRebootStatus("Camera is online.");
         getFwStatus();
         getWdLog();
+        soundClean('status');
     }
 
     function registerEventHandler() {
@@ -24,6 +25,12 @@ APP.maintenance = (function($) {
         });
         $(document).on("click", '#button-wdlog', function(e) {
             getWdLog();
+        });
+        $(document).on("click", '#button-sc-off', function(e) {
+            soundClean('off');
+        });
+        $(document).on("click", '#button-sc-on', function(e) {
+            soundClean('on');
         });
         $(document).on("click", '#button-resources', function(e) {
             getResources();
@@ -50,6 +57,28 @@ APP.maintenance = (function($) {
             },
             complete: function() {
                 $('#button-wdlog').attr("disabled", false);
+            }
+        });
+    }
+
+    // unifi-lite: microphone clean-up in Yi's rmm, action = status, off or on
+    function soundClean(action) {
+        $('#button-sc-off, #button-sc-on').attr("disabled", true);
+        $('#soundclean').val("Please wait...");
+        $.ajax({
+            type: "GET",
+            url: 'cgi-bin/soundclean.sh?action=' + action,
+            dataType: "text",
+            cache: false,
+            timeout: 60000,
+            error: function(response) {
+                $('#soundclean').val("No answer from the camera, try again.");
+            },
+            success: function(text) {
+                $('#soundclean').val(text.trim());
+            },
+            complete: function() {
+                $('#button-sc-off, #button-sc-on').attr("disabled", false);
             }
         });
     }
