@@ -5,9 +5,7 @@
 YI_HACK_PREFIX="/tmp/sd/yi-hack-v5"
 ACTION="none"
 
-removedoublequotes(){
-  echo "$(sed 's/^"//g;s/"$//g')"
-}
+. $YI_HACK_PREFIX/www/cgi-bin/json_flat.sh
 
 PARAM="$(echo $QUERY_STRING | cut -d'=' -f1)"
 VAL="$(echo $QUERY_STRING | cut -d'=' -f2)"
@@ -43,10 +41,12 @@ elif [ $ACTION == "save" ]; then
     read -r POST_DATA
     rm -f /tmp/configure_wifi.cfg
 
-    KEYS=$(echo "$POST_DATA" | jq keys_unsorted[])
-    for KEY in $KEYS; do
-        KEY=$(echo $KEY | removedoublequotes)
-        VALUE=$(echo "$POST_DATA" | jq -r .$KEY)
+    ROWS=$(json_flat "$POST_DATA")
+    IFS="
+"
+    for ROW in $ROWS; do
+        KEY=${ROW%%=*}
+        VALUE=${ROW#*=}
         if [ $KEY == "WIFI_ESSID" ]; then
             KEY="wifi_ssid"
             echo "$KEY=$VALUE" >> /tmp/configure_wifi.cfg
