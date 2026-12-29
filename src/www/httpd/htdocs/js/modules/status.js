@@ -3,9 +3,12 @@ var APP = APP || {};
 APP.status = (function ($) {
 
     var timeoutVar;
-    var wifiStrength;
+    var firstReading = true;
+    var lastCpu = null;
 
     function init() {
+        firstReading = true;
+        lastCpu = null;
         updateLinks();
         updateStatusPage();
     }
@@ -42,22 +45,6 @@ APP.status = (function ($) {
                 }
 
                 $('#wlan_essid').html($('<span>').text(data.wlan_essid).html() + "<input class=\"button-primary\" type=\"button\" id=\"button-wifi-edit\" value=\"Edit\" style=\"margin-left:40px;\" onclick=\"window.location.href='?page=wifi'\"/>");
-                $('#uptime').text(String.format("%t", parseInt(data.uptime)));
-                $('#memory').text("" + data.free_memory + "/" + data.total_memory + " KB");
-                wifiStrength = parseInt(data.wlan_strength);
-                if (wifiStrength >= 80) {
-                    $('#wlan_strength').attr("src","images/wlan_strong_signal.png")
-                    $('#wlan_strength_percent').text(" " + wifiStrength.toString() + " %")
-                } else if (wifiStrength >= 40 && wifiStrength < 80) {
-                    $('#wlan_strength').attr("src","images/wlan_medium_signal.png")
-                    $('#wlan_strength_percent').text(" " + wifiStrength.toString() + " %")
-                } else if (wifiStrength >= 0 && wifiStrength < 40) {
-                    $('#wlan_strength').attr("src","images/wlan_weak_signal.png")
-                    $('#wlan_strength_percent').text(" " + wifiStrength.toString() + " %")
-                } else {
-                    $('#wlan_strength').attr("src","images/wlan_no_signal.png")
-                    $('#wlan_strength_percent').text(" No signal")
-                }
                 updateDashboard(data);
             },
             error: function(response) {
@@ -65,8 +52,9 @@ APP.status = (function ($) {
             },
             complete: function () {
                 clearTimeout(timeoutVar);
-                timeoutVar = setTimeout(updateStatusPage, 10000);
-
+                // the processor tile needs two readings: take the second one soon
+                timeoutVar = setTimeout(updateStatusPage, firstReading ? 5000 : 30000);
+                firstReading = false;
             }
         });
     }
@@ -104,7 +92,7 @@ APP.status = (function ($) {
     // unifi-lite: camera picture and name at the top of the Status page.
     // Keyed by /home/app/.camver. Models without a picture show the text only.
     var CAMERAS = {
-        yi_home_1080p: { name: "Yi 1080p Home", img: "" }
+        yi_home_1080p: { name: "Yi 1080p Home", img: "images/cam_yi_home_1080p.png" }
     };
 
     function updateCamera(data) {
@@ -154,6 +142,23 @@ APP.status = (function ($) {
         });
     }
 
+    // Share of the time the processor was busy between two readings. The load
+    // average is not shown: a camera kernel task that only waits keeps it high.
+    function updateProcessor(data) {
+        var total = parseInt(data.cpu_total);
+        var idle = parseInt(data.cpu_idle);
+        if (isNaN(total) || isNaN(idle)) return;
+        if (lastCpu && total > lastCpu.total) {
+            var busy = Math.round(100 - (idle - lastCpu.idle) * 100 / (total - lastCpu.total));
+            busy = Math.max(0, Math.min(100, busy));
+            $('#st_cpu').text(busy + " %");
+            $('#st_cpu_sub').text("Since the last refresh");
+            setBar('bar_cpu', busy);
+            setTile('tile_cpu', busy >= 95 ? 'warn' : 'ok');
+        }
+        lastCpu = { total: total, idle: idle };
+    }
+
     function updateDashboard(data) {
         updateConnections(data.connections);
 
@@ -174,14 +179,7 @@ APP.status = (function ($) {
         $('#st_uptime').text(formatUptime(up));
         setTile('tile_uptime', up < 600 ? 'warn' : 'ok');
 
-        // load_avg is "1min 5min 15min". The camera has a single CPU core:
-        // 1.0 means busy all the time. The bar is full at 4.
-        var loads = (data.load_avg || "").split(" ");
-        var load1 = parseFloat(loads[0]) || 0;
-        $('#st_load').text(load1.toFixed(2));
-        $('#st_load_sub').text(loads.length >= 3 ? "5 min " + loads[1] + " · 15 min " + loads[2] : "1 minute");
-        setBar('bar_load', load1 * 25);
-        setTile('tile_load', load1 >= 4 ? 'bad' : (load1 >= 2 ? 'warn' : 'ok'));
+        updateProcessor(data);
 
         // v5 already reports the Wi-Fi strength as a percentage
         var wifi = parseInt(data.wlan_strength);

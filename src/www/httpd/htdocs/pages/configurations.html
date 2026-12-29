@@ -92,26 +92,6 @@
                         </td>
                     </tr>
                     <tr class="row">
-                        <td>ONVIF Network Interface</td>
-                        <td>
-                            <div class="standard-select">
-                                <select data-key="ONVIF_NETIF" id="ONVIF_NETIF">
-                                    <option value="eth0">Ethernet</option>
-                                    <option value="wlan0">Wireless</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>ONVIF UID</td>
-                        <td>
-                            <input class="u-full-width" type="text" placeholder="" data-key="ONVIF_UID" id="ONVIF_UID"/>
-                            <span class="switch-description">
-                                Device UID advertised by ONVIF/WS-Discovery (default empty, camera serial number is used).
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
                         <td>Snapshot</td>
                         <td>
                             <label class="switch small">
@@ -121,19 +101,6 @@
                             </label>
                             <span class="switch-description">
                                 Enable snapshot feature.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Force low resolution snapshot</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="SNAPSHOT_LOW"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Take low resolution snapshots only and no watermark (on by default: high resolution snapshots need more memory than this camera has free).
                             </span>
                         </td>
                     </tr>
@@ -187,47 +154,6 @@
                             <input class="u-full-width" type="text" placeholder="" data-key="NTP_SERVER" id="NTP_SERVER"/>
                             <span class="switch-description">
                                 NTP server name.
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>Swap File</td>
-                        <td>
-                            <label class="switch small">
-                                <input type="checkbox" data-key="SWAP_FILE"/>
-                                <span class="slider round"></span>
-                                <span class="switch-text"></span>
-                            </label>
-                            <span class="switch-description">
-                                Enable swap file on SD card (on by default). This option will create a file (/tmp/sd/swapfile) to expand the camera's small memory.
-                            </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <h4 class="no-margin">TCP ports</h4>
-        <hr class="tiny-margin"/>
-        <div class="row">
-            <div class="twelve columns configs-switch">
-                <table class="u-full-width padded-table config-table">
-                    <tbody>
-                    <tr class="row">
-                        <td>RTSP Port</td>
-                        <td>
-                            <input class="u-full-width" type="text" placeholder="" data-key="RTSP_PORT" id="RTSP_PORT"/>
-                            <span class="switch-description">
-                                TCP port used by RTSP Server (default 554).
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="row">
-                        <td>HTTPD Port</td>
-                        <td>
-                            <input class="u-full-width" type="text" placeholder="" data-key="HTTPD_PORT" id="HTTPD_PORT"/>
-                            <span class="switch-description">
-                                TCP port used by HTTPD Server (default 80).
                             </span>
                         </td>
                     </tr>

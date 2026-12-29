@@ -61,7 +61,6 @@ APP.camera_settings = (function ($) {
                 '&led=' + configs["LED"] +
                 '&ir=' + configs["IR"] +
                 '&rotate=' + configs["ROTATE"] +
-                '&switch_on=' + configs["SWITCH_ON"] +
                 '&mic=' + configs["MIC"],
             dataType: "json",
             success: function(response) {

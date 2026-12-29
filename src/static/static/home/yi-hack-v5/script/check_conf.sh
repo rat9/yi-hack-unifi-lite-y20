@@ -175,8 +175,10 @@ done
 # need a Yi cloud plan, sound/baby-crying detection, tracking and cruise
 # are not used (the save-on-motion switch is only hidden from the web page,
 # its value is left alone). Motion detection stays
-# on: it is what sends ONVIF motion events to UniFi Protect.
+# on: it is what sends ONVIF motion events to UniFi Protect. The camera
+# on/off switch is not on the web page any more, so it stays on.
 LOCKED_CAM="
+SWITCH_ON=yes
 MOTION_DETECTION=yes
 AI_HUMAN_DETECTION=no
 AI_VEHICLE_DETECTION=no

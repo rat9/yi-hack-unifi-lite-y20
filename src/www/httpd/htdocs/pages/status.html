@@ -4,7 +4,7 @@
         <hr class="tiny-margin"/>
 
         <div class="row">
-            <p>Live health of this camera and its UniFi Protect services. Refreshes every 10 seconds.</p>
+            <p>Live health of this camera and its UniFi Protect services. Refreshes every 30 seconds.</p>
         </div>
 
         <div class="cam-hero">
@@ -45,11 +45,11 @@
                 <div class="stat-value" id="st_uptime">-</div>
                 <div class="stat-sub">Since last reboot</div>
             </div>
-            <div class="stat-tile" id="tile_load">
-                <div class="stat-label">Load average</div>
-                <div class="stat-value" id="st_load">-</div>
-                <div class="stat-sub" id="st_load_sub"></div>
-                <div class="stat-bar"><span id="bar_load"></span></div>
+            <div class="stat-tile" id="tile_cpu">
+                <div class="stat-label">Processor busy</div>
+                <div class="stat-value" id="st_cpu">-</div>
+                <div class="stat-sub" id="st_cpu_sub">Measuring...</div>
+                <div class="stat-bar"><span id="bar_cpu"></span></div>
             </div>
             <div class="stat-tile" id="tile_wifi">
                 <div class="stat-label">Wi-Fi signal</div>
@@ -118,41 +118,21 @@
                 <td>Low res snapshot</td>
                 <td id="td_low_res_snapshot"></td>
             </tr>
-            <tr class="row">
-                <td>Based on</td>
-                <td><a href="https://github.com/alienatedsec/yi-hack-v5">yi-hack-v5</a></td>
-            </tr>
             </tbody>
         </table>
 
-        <h5 class="tiny-margin strong">System</h5>
+        <h5 class="tiny-margin strong">Camera</h5>
         <hr class="no-margin"/>
 
         <table class="u-full-width padded-table">
             <tbody>
             <tr>
-                <td>Hostname</td>
-                <td id="hostname"></td>
+                <td>WiFi ESSID</td>
+                <td id="wlan_essid"></td>
             </tr>
             <tr>
-                <td>Firmware Version (SD)</td>
-                <td id="fw_version"></td>
-            </tr>
-            <tr>
-                <td>Baseline Firmware Version</td>
-                <td id="basefw_version"></td>
-            </tr>
-            <tr>
-                <td>Base Version</td>
-                <td id="home_version"></td>
-            </tr>
-            <tr>
-                <td>Model Suffix</td>
-                <td id="model_suffix"></td>
-            </tr>
-            <tr>
-                <td>Hardware ID</td>
-                <td id="hardware_id"></td>
+                <td>MAC</td>
+                <td id="mac_addr"></td>
             </tr>
             <tr>
                 <td>Serial Number</td>
@@ -161,54 +141,6 @@
             <tr>
                 <td>Local Time</td>
                 <td id="local_time"></td>
-            </tr>
-            <tr>
-                <td>Uptime</td>
-                <td id="uptime"></td>
-            </tr>
-            <tr>
-                <td>Load Average</td>
-                <td id="load_avg"></td>
-            </tr>
-            <tr>
-                <td>Free/Total Memory</td>
-                <td id="memory"></td>
-            </tr>
-            <tr>
-                <td>Free SD Space</td>
-                <td id="free_sd"></td>
-            </tr>
-            </tbody>
-        </table>
-
-        <h5 class="tiny-margin strong">Network</h5>
-        <hr class="no-margin"/>
-
-        <table class="u-full-width padded-table">
-            <tbody>
-            <tr>
-                <td class="">Address</td>
-                <td id="local_ip"></td>
-            </tr>
-            <tr>
-                <td>Netmask</td>
-                <td id="netmask"></td>
-            </tr>
-            <tr>
-                <td>Gateway</td>
-                <td id="gateway"></td>
-            </tr>
-            <tr>
-                <td>MAC</td>
-                <td id="mac_addr"></td>
-            </tr>
-            <tr>
-                <td>WiFi ESSID</td>
-                <td id="wlan_essid"></td>
-            </tr>
-            <tr>
-                <td>WiFi Strength</td>
-                <td><img id="wlan_strength" src="images/wlan_no_signal.png"><span id="wlan_strength_percent">No signal</span></td>
             </tr>
             </tbody>
         </table>
