@@ -446,6 +446,9 @@ fi
 
 framefinder $MODEL_SUFFIX &
 
+# unifi-lite: Yi's sound clean-up off (audio is not used), saves processor time
+$YI_HACK_PREFIX/script/soundclean_boot.sh &
+
 # Add crontab
 # unifi-lite: no user crontab (the expert CRONTAB setting is gone), only the
 # SD card cleaning

@@ -6,7 +6,8 @@
 # UPVQE_ProcessFrame runs a list of clean-up steps on every audio frame. With
 # 0 steps it takes its own built-in path and only copies the frame. "off"
 # writes that 0 into the running rmm: data in RAM, not code, nothing on flash
-# or SD. A restart of rmm or of the camera brings the clean-up back.
+# or SD. A restart of rmm or of the camera brings the clean-up back;
+# script/soundclean_boot.sh turns it off again after every start.
 # Same idea as https://github.com/alienatedsec/yi-hack-v5/issues/485, with the
 # addresses of this rmm build. Any unexpected value: nothing is written.
 
@@ -107,7 +108,7 @@ fi
 
 peek $STEPS
 if [ "$VAL" == "0" ]; then
-    echo "Sound clean-up is OFF (until the camera restarts)."
+    echo "Sound clean-up is OFF."
 else
     echo "Sound clean-up is ON ($VAL steps)."
 fi
